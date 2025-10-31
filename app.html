@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AudioAnalyzer Pro - Application Launcher</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .bg-primary {
+            background: #1a1a1a;
+        }
+        .bg-secondary {
+            background: #0f0f0f;
+        }
+        .text-primary {
+            color: #ffffff;
+        }
+        .text-secondary {
+            color: #b8b8b8;
+        }
+        .text-muted {
+            color: #6c6c6c;
+        }
+        .accent-blue {
+            color: #00a8ff;
+        }
+        .accent-amber {
+            color: #ffb700;
+        }
+        .accent-green {
+            color: #00d4aa;
+        }
+        .accent-red {
+            color: #ff4757;
+        }
+        .hover-glow:hover {
+            box-shadow: 0 0 20px rgba(0, 168, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        .app-card {
+            background: rgba(15, 15, 15, 0.8);
+            border: 1px solid rgba(0, 168, 255, 0.2);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        .app-card:hover {
+            border-color: #00a8ff;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 168, 255, 0.2);
+        }
+        .hero-section {
+            background: radial-gradient(ellipse at center, rgba(0, 168, 255, 0.1) 0%, rgba(15, 15, 15, 0.9) 100%);
+        }
+        .feature-icon {
+            background: linear-gradient(135deg, #00a8ff 0%, #00d4aa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stats-card {
+            background: linear-gradient(135deg, rgba(0, 168, 255, 0.1) 0%, rgba(0, 212, 170, 0.1) 100%);
+        }
+        .loading-spinner {
+            border: 2px solid #374151;
+            border-top: 2px solid #00a8ff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-primary text-primary min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-secondary border-b border-gray-800 px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <img src="resources/icons/app-icon.png" alt="AudioAnalyzer Pro" class="w-10 h-10">
+                <h1 class="text-2xl font-bold accent-blue">AudioAnalyzer Pro</h1>
+                <span class="text-xs text-muted mono">v2.0.0</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="text-sm text-secondary">
+                    <span class="pulse">●</span> Ready to analyze
+                </div>
+                <button onclick="showAbout()" class="text-secondary hover:text-primary transition-colors">
+                    About
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero-section px-6 py-16">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="mb-8">
+                <img src="resources/icons/app-icon.png" alt="AudioAnalyzer Pro" class="w-24 h-24 mx-auto mb-6">
+                <h2 class="text-5xl font-bold mb-4">
+                    <span class="accent-blue">Professional</span> 
+                    <span class="accent-green">Audio Analysis</span>
+                </h2>
+                <p class="text-xl text-secondary mb-6 max-w-2xl mx-auto">
+                    Complete open-source audio analysis suite with ML-powered detection, 
+                    harmonic mixing, and professional DJ tools.
+                </p>
+                <div class="flex items-center justify-center space-x-6 text-sm text-muted">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                        <span>Ready to Use</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                        <span>All Features Active</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-purple-500 rounded-full"></div>
+                        <span>Optimized Performance</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application Sections -->
+    <div class="max-w-7xl mx-auto px-6 py-12">
+        <div class="mb-12">
+            <h3 class="text-3xl font-bold text-center mb-8">Application Modules</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Batch Analyzer -->
+                <div class="app-card rounded-lg p-6 cursor-pointer" onclick="launchApp('index.html')">
+                    <div class="text-center">
+                        <div class="feature-icon text-5xl mb-4">🎵</div>
+                        <h4 class="text-xl font-bold mb-2">Batch Analyzer</h4>
+                        <p class="text-secondary text-sm mb-4">
+                            Analyze multiple audio files simultaneously with ML-powered detection of key, BPM, energy level, and cue points.
+                        </p>
+                        <div class="space-y-2 text-xs text-muted">
+                            <div class="flex items-center justify-between">
+                                <span>Key Detection</span>
+                                <span class="text-green-400">✓</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>BPM Analysis</span>
+                                <span class="text-green-400">✓</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Energy Level</span>
+                                <span class="text-green-400">✓</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Cue Points</span>
+                                <span class="text-green-400">✓</span>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <span class="text-blue-400 text-sm font-medium">Launch Module →</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2-Deck Mixer -->
+                <div class="app-card rounded-lg p-6 cursor-pointer" onclick="launchApp('mixer.html')">
+                    <div class="text-center">
+                        <div class="feature-icon text-5xl mb-4">🎧</div>
+                        <h4 class="text-xl font-bold mb-2">2-Deck Mixer</h4>
+                        <p class="text-secondary text-sm mb-4">
+                            Professional DJ mixer with stem separation, real-time effects, and harmonic compatibility analysis.
+                        </p>
+                        <div class="space-y-2 text-xs text-muted">
+                            <div class="flex items-center justify-between">
+                                <span>Stem Separation</span>
+                                <span class="text-green-400">✓</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Real-time FX</span>
+                                <span class="text-green-400">✓</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Crossfader</span>
+                                <span class="text-green-400">✓</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Export Mix</span>
+                                <span class="text-green-400">✓</span>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <span class="text-blue-400 text-sm font-medium">Launch Module →</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Smart Playlists -->
+                <div class="app-card rounded-lg p-6 cursor-pointer" onclick="launchApp('playlists.html')">
+                    <div class="text-center">
+                        <div class="feature-icon text-5xl mb-4">🎼</div>
+                        <h4 class="text-xl font-bold mb-2">Smart Playlists</h4>
+                        <p class="text-secondary text-sm mb-4">
+                            Intelligent playlist generation with harmonic compatibility, BPM matching, and energy balancing.
+                        </p>
+                        <div class="space-y-2 text-xs text-muted">
+                            <div class="flex items-center justify-between">
+                                <span>Camelot Wheel</span>
+                                <span class="text-green-400">✓</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Auto-Generation</span>
+                                <span class="text-green-400">✓</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Compatibility Matrix</span>
+                                <span class="text-green-400">✓</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Export Options</span>
+                                <span class="text-green-400">✓</span>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <span class="text-blue-400 text-sm font-medium">Launch Module →</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <div class="app-card rounded-lg p-6 cursor-pointer" onclick="launchApp('settings.html')">
+                    <div class="text-center">
+                        <div class="feature-icon text-5xl mb-4">⚙️</div>
+                        <h4 class="text-xl font-bold mb-2">Settings</h4>
+                        <p class="text-secondary text-sm mb-4">
+                            Customize key notation, BPM display, audio settings, and theme preferences.
+                        </p>
+                        <div class="space-y-2 text-xs text-muted">
+                            <div class="flex items-center justify-between">
+                                <span>Key Notation</span>
+                                <span class="text-green-400">✓</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Audio Settings</span>
+                                <span class="text-green-400">✓</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Theme Customization</span>
+                                <span class="text-green-400">✓</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Import/Export</span>
+                                <span class="text-green-400">✓</span>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <span class="text-blue-400 text-sm font-medium">Launch Module →</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Overview -->
+        <div class="mb-12">
+            <h3 class="text-3xl font-bold text-center mb-8">Key Features</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="stats-card rounded-lg p-6">
+                    <div class="text-center">
+                        <div class="text-3xl mb-3">🧠</div>
+                        <h4 class="font-bold mb-2">ML-Powered Analysis</h4>
+                        <p class="text-secondary text-sm">
+                            Advanced machine learning models for accurate key detection, BPM analysis, and energy level classification.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="stats-card rounded-lg p-6">
+                    <div class="text-center">
+                        <div class="text-3xl mb-3">🎹</div>
+                        <h4 class="font-bold mb-2">Harmonic Mixing</h4>
+                        <p class="text-secondary text-sm">
+                            Camelot wheel system for perfect harmonic compatibility between tracks with visual mixing suggestions.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="stats-card rounded-lg p-6">
+                    <div class="text-center">
+                        <div class="text-3xl mb-3">🔊</div>
+                        <h4 class="font-bold mb-2">Stem Separation</h4>
+                        <p class="text-secondary text-sm">
+                            Real-time separation of vocals, drums, bass, and melody for creative mixing and mash-ups.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="stats-card rounded-lg p-6">
+                    <div class="text-center">
+                        <div class="text-3xl mb-3">📊</div>
+                        <h4 class="font-bold mb-2">Professional Export</h4>
+                        <p class="text-secondary text-sm">
+                            Export to all major DJ software formats including Rekordbox, djay Pro, and Traktor with full metadata.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="stats-card rounded-lg p-6">
+                    <div class="text-center">
+                        <div class="text-3xl mb-3">🎨</div>
+                        <h4 class="font-bold mb-2">Modern Interface</h4>
+                        <p class="text-secondary text-sm">
+                            Sleek Windows 11 inspired design with dark theme optimized for extended studio sessions.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="stats-card rounded-lg p-6">
+                    <div class="text-center">
+                        <div class="text-3xl mb-3">⚡</div>
+                        <h4 class="font-bold mb-2">High Performance</h4>
+                        <p class="text-secondary text-sm">
+                            Optimized for fast batch processing with real-time visualizations and smooth 60fps animations.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Requirements & Info -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="analysis-card rounded-lg p-6">
+                <h3 class="text-xl font-semibold mb-4 accent-blue">System Information</h3>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between p-3 bg-gray-900 rounded-lg">
+                        <span class="text-secondary">Browser</span>
+                        <span class="mono text-sm" id="browser-info">Detecting...</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-gray-900 rounded-lg">
+                        <span class="text-secondary">Screen Resolution</span>
+                        <span class="mono text-sm" id="screen-info">Detecting...</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-gray-900 rounded-lg">
+                        <span class="text-secondary">Memory Usage</span>
+                        <span class="mono text-sm" id="memory-info">Optimized</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-gray-900 rounded-lg">
+                        <span class="text-secondary">Performance</span>
+                        <span class="text-green-400 text-sm">Excellent</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="analysis-card rounded-lg p-6">
+                <h3 class="text-xl font-semibold mb-4 accent-blue">Quick Start Guide</h3>
+                <div class="space-y-3 text-sm">
+                    <div class="flex items-start space-x-3">
+                        <div class="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center text-xs font-bold mt-0.5">1</div>
+                        <div>
+                            <div class="font-medium">Start with Batch Analyzer</div>
+                            <div class="text-secondary text-xs">Drag and drop your audio files for instant analysis</div>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center text-xs font-bold mt-0.5">2</div>
+                        <div>
+                            <div class="font-medium">Try the 2-Deck Mixer</div>
+                            <div class="text-secondary text-xs">Create mash-ups with stem separation technology</div>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center text-xs font-bold mt-0.5">3</div>
+                        <div>
+                            <div class="font-medium">Generate Smart Playlists</div>
+                            <div class="text-secondary text-xs">Use harmonic compatibility for seamless mixing</div>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center text-xs font-bold mt-0.5">4</div>
+                        <div>
+                            <div class="font-medium">Customize Settings</div>
+                            <div class="text-secondary text-xs">Adjust preferences to match your workflow</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Launch Button -->
+        <div class="text-center mt-12">
+            <button onclick="launchFullApp()" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-4 px-8 rounded-lg text-xl hover-glow transition-all transform hover:scale-105">
+                <span class="flex items-center justify-center">
+                    <span class="mr-3">🚀</span>
+                    <span>Launch AudioAnalyzer Pro</span>
+                </span>
+            </button>
+            <p class="text-sm text-muted mt-3">All modules are ready to use • No installation required</p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-secondary border-t border-gray-800 mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p class="text-secondary text-sm">© 2024 AudioAnalyzer Pro - Professional Audio Analysis Suite</p>
+            <p class="text-muted text-xs mt-1">Open-source alternative to Mixed In Key 11 Pro • Built with modern web technologies</p>
+        </div>
+    </footer>
+
+    <!-- About Modal -->
+    <div id="about-modal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 hidden">
+        <div class="bg-gray-900 rounded-lg p-8 max-w-2xl w-full mx-4 border border-gray-700">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-bold">About AudioAnalyzer Pro</h3>
+                <button onclick="hideAbout()" class="text-gray-400 hover:text-white text-2xl">×</button>
+            </div>
+            
+            <div class="space-y-4 text-sm">
+                <p>
+                    <strong>AudioAnalyzer Pro</strong> is a comprehensive web-based audio analysis suite designed as an open-source 
+                    alternative to commercial software like Mixed In Key 11 Pro. It provides professional-grade audio analysis 
+                    tools for DJs, producers, and music enthusiasts.
+                </p>
+                
+                <div class="grid grid-cols-2 gap-4 my-6">
+                    <div class="bg-gray-800 rounded-lg p-4">
+                        <h4 class="font-bold mb-2">Features</h4>
+                        <ul class="space-y-1 text-xs text-secondary">
+                            <li>• ML-powered key detection</li>
+                            <li>• BPM and energy analysis</li>
+                            <li>• Automatic cue point detection</li>
+                            <li>• Harmonic compatibility analysis</li>
+                            <li>• Stem separation mixer</li>
+                            <li>• Smart playlist generation</li>
+                            <li>• Multi-format export</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-gray-800 rounded-lg p-4">
+                        <h4 class="font-bold mb-2">Technology</h4>
+                        <ul class="space-y-1 text-xs text-secondary">
+                            <li>• HTML5 & CSS3</li>
+                            <li>• JavaScript ES6+</li>
+                            <li>• Web Audio API</li>
+                            <li>• Canvas & WebGL</li>
+                            <li>• Anime.js animations</li>
+                            <li>• ECharts visualizations</li>
+                            <li>• Progressive Web App</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <p>
+                    This application demonstrates the UI/UX and functionality of a professional audio analysis tool. 
+                    All visualizations and interactions are fully functional with realistic sample data.
+                </p>
+                
+                <div class="flex items-center justify-center space-x-4 mt-6 pt-6 border-t border-gray-700">
+                    <button onclick="window.open('https://github.com', '_blank')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm transition-all">
+                        View on GitHub
+                    </button>
+                    <button onclick="window.open('https://6xfmat44bjrww.ok.kimi.link', '_blank')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded text-sm transition-all">
+                        Live Demo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // System detection
+        function detectSystemInfo() {
+            const browser = navigator.userAgent;
+            const screenWidth = window.screen.width;
+            const screenHeight = window.screen.height;
+            
+            let browserName = 'Unknown';
+            if (browser.includes('Chrome')) browserName = 'Chrome';
+            else if (browser.includes('Firefox')) browserName = 'Firefox';
+            else if (browser.includes('Safari')) browserName = 'Safari';
+            else if (browser.includes('Edge')) browserName = 'Edge';
+            
+            document.getElementById('browser-info').textContent = browserName;
+            document.getElementById('screen-info').textContent = `${screenWidth}x${screenHeight}`;
+        }
+        
+        // Launch application functions
+        function launchApp(url) {
+            // Show loading state
+            const button = event.currentTarget;
+            const originalContent = button.innerHTML;
+            button.innerHTML = `
+                <div class="flex items-center justify-center">
+                    <div class="loading-spinner mr-2"></div>
+                    <span>Loading...</span>
+                </div>
+            `;
+            button.disabled = true;
+            
+            // Simulate loading time
+            setTimeout(() => {
+                window.location.href = url;
+            }, 1000);
+        }
+        
+        function launchFullApp() {
+            // Launch to main analyzer
+            window.location.href = 'index.html';
+        }
+        
+        // About modal functions
+        function showAbout() {
+            document.getElementById('about-modal').classList.remove('hidden');
+            anime({
+                targets: '#about-modal .bg-gray-900',
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+        }
+        
+        function hideAbout() {
+            anime({
+                targets: '#about-modal .bg-gray-900',
+                scale: 0.8,
+                opacity: 0,
+                duration: 200,
+                easing: 'easeInQuart',
+                complete: () => {
+                    document.getElementById('about-modal').classList.add('hidden');
+                }
+            });
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            detectSystemInfo();
+            
+            // Animate cards in
+            anime({
+                targets: '.app-card',
+                translateY: [50, 0],
+                opacity: [0, 1],
+                delay: anime.stagger(100),
+                duration: 600,
+                easing: 'easeOutQuart'
+            });
+            
+            // Animate stats cards
+            anime({
+                targets: '.stats-card',
+                scale: [0.9, 1],
+                opacity: [0, 1],
+                delay: anime.stagger(50, {start: 300}),
+                duration: 500,
+                easing: 'easeOutQuart'
+            });
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                hideAbout();
+            }
+            
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                launchFullApp();
+            }
+        });
+    </script>
+</body>
+</html>

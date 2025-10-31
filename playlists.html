@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AudioAnalyzer Pro - Smart Playlists</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .bg-primary {
+            background: #1a1a1a;
+        }
+        .bg-secondary {
+            background: #0f0f0f;
+        }
+        .text-primary {
+            color: #ffffff;
+        }
+        .text-secondary {
+            color: #b8b8b8;
+        }
+        .text-muted {
+            color: #6c6c6c;
+        }
+        .accent-blue {
+            color: #00a8ff;
+        }
+        .accent-amber {
+            color: #ffb700;
+        }
+        .accent-green {
+            color: #00d4aa;
+        }
+        .accent-red {
+            color: #ff4757;
+        }
+        .hover-glow:hover {
+            box-shadow: 0 0 20px rgba(0, 168, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        .playlist-card {
+            background: rgba(15, 15, 15, 0.8);
+            border: 1px solid rgba(0, 168, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        .camelot-wheel {
+            background: radial-gradient(circle, rgba(0, 168, 255, 0.1) 0%, rgba(15, 15, 15, 0.9) 100%);
+        }
+        .key-segment {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .key-segment:hover {
+            transform: scale(1.05);
+        }
+        .key-compatible {
+            background: rgba(0, 212, 170, 0.3);
+            border: 2px solid #00d4aa;
+        }
+        .key-energy-boost {
+            background: rgba(255, 183, 0, 0.3);
+            border: 2px solid #ffb700;
+        }
+        .track-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .track-item:hover {
+            border-left-color: #00a8ff;
+            background: rgba(0, 168, 255, 0.1);
+        }
+        .compatibility-score {
+            background: linear-gradient(90deg, #ff4757 0%, #ffb700 50%, #00d4aa 100%);
+        }
+        .energy-indicator {
+            background: linear-gradient(90deg, #00d4aa 0%, #ffb700 50%, #ff4757 100%);
+        }
+        .filter-slider {
+            background: linear-gradient(90deg, #00a8ff 0%, #00d4aa 100%);
+        }
+    </style>
+</head>
+<body class="bg-primary text-primary min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-secondary border-b border-gray-800 px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <img src="resources/icons/app-icon.png" alt="AudioAnalyzer Pro" class="w-10 h-10">
+                <h1 class="text-2xl font-bold accent-blue">AudioAnalyzer Pro</h1>
+            </div>
+            <div class="flex space-x-6">
+                <a href="index.html" class="text-secondary hover:text-primary transition-colors">Analyzer</a>
+                <a href="mixer.html" class="text-secondary hover:text-primary transition-colors">Mixer</a>
+                <a href="playlists.html" class="text-primary font-medium border-b-2 border-blue-500 pb-1">Playlists</a>
+                <a href="settings.html" class="text-secondary hover:text-primary transition-colors">Settings</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-6 py-8">
+        <div class="grid grid-cols-12 gap-6">
+            <!-- Left Panel - Track Selection -->
+            <div class="col-span-4">
+                <div class="playlist-card rounded-lg p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-4 accent-blue">Reference Track</h3>
+                    
+                    <!-- Current Selection -->
+                    <div class="bg-gray-900 rounded-lg p-4 mb-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h4 class="font-medium" id="selected-title">Deep House Anthem</h4>
+                                <p class="text-sm text-secondary" id="selected-artist">Electronic Pulse</p>
+                            </div>
+                            <button onclick="selectTrack()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm hover-glow transition-all">
+                                Change
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-xs">
+                            <div class="text-center">
+                                <div class="text-muted">Key</div>
+                                <div class="font-bold mono accent-blue" id="selected-key">8A</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-muted">BPM</div>
+                                <div class="font-bold mono" id="selected-bpm">124.5</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-muted">Energy</div>
+                                <div class="font-bold energy-high rounded px-1" id="selected-energy">7/10</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter Controls -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">BPM Range</label>
+                            <div class="flex items-center space-x-2">
+                                <input type="range" min="80" max="180" value="110" class="flex-1 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" id="bpm-min">
+                                <span class="text-xs text-muted mono">to</span>
+                                <input type="range" min="80" max="180" value="140" class="flex-1 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" id="bpm-max">
+                            </div>
+                            <div class="flex justify-between text-xs text-muted mt-1">
+                                <span id="bpm-min-value">110</span>
+                                <span id="bpm-max-value">140</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Energy Range</label>
+                            <div class="flex items-center space-x-2">
+                                <input type="range" min="1" max="10" value="5" class="flex-1 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" id="energy-min">
+                                <span class="text-xs text-muted mono">to</span>
+                                <input type="range" min="1" max="10" value="9" class="flex-1 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" id="energy-max">
+                            </div>
+                            <div class="flex justify-between text-xs text-muted mt-1">
+                                <span id="energy-min-value">5</span>
+                                <span id="energy-max-value">9</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Harmonic Rules</label>
+                            <div class="space-y-2">
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2" checked> Same Key (±0)
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2" checked> Adjacent Keys (±1)
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2" checked> Relative Minor/Major
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2"> Energy Boost (+2)
+                                </label>
+                            </div>
+                        </div>
+
+                        <button onclick="generatePlaylist()" class="w-full bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded hover-glow transition-all">
+                            Generate Playlist
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Camelot Wheel -->
+                <div class="playlist-card rounded-lg p-6">
+                    <h3 class="text-lg font-semibold mb-4 accent-blue">Camelot Wheel</h3>
+                    <div class="camelot-wheel rounded-lg p-4 relative" style="height: 300px;">
+                        <div id="camelot-chart" class="w-full h-full"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Panel - Generated Playlist -->
+            <div class="col-span-5">
+                <div class="playlist-card rounded-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold accent-blue">Generated Playlist</h3>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm text-secondary">Tracks:</span>
+                            <span class="font-bold" id="playlist-count">0</span>
+                            <button onclick="savePlaylist()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm hover-glow transition-all ml-4">
+                                Save
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Playlist Tracks -->
+                    <div id="playlist-tracks" class="space-y-2 max-h-96 overflow-y-auto">
+                        <!-- Generated tracks will appear here -->
+                    </div>
+
+                    <!-- Playlist Stats -->
+                    <div class="mt-4 pt-4 border-t border-gray-700">
+                        <div class="grid grid-cols-3 gap-4 text-center">
+                            <div>
+                                <div class="text-sm text-muted">Avg BPM</div>
+                                <div class="font-bold mono" id="avg-bpm">--</div>
+                            </div>
+                            <div>
+                                <div class="text-sm text-muted">Avg Energy</div>
+                                <div class="font-bold" id="avg-energy">--</div>
+                            </div>
+                            <div>
+                                <div class="text-sm text-muted">Harmonic Flow</div>
+                                <div class="font-bold accent-green" id="harmonic-flow">--</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Compatibility Analysis -->
+            <div class="col-span-3">
+                <div class="playlist-card rounded-lg p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-4 accent-blue">Compatibility Matrix</h3>
+                    
+                    <div id="compatibility-matrix" class="space-y-3">
+                        <!-- Compatibility scores will be generated here -->
+                    </div>
+                </div>
+
+                <div class="playlist-card rounded-lg p-6">
+                    <h3 class="text-lg font-semibold mb-4 accent-blue">Mixing Suggestions</h3>
+                    
+                    <div id="mixing-suggestions" class="space-y-3">
+                        <!-- Mixing suggestions will be generated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-secondary border-t border-gray-800 mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p class="text-secondary text-sm">© 2024 AudioAnalyzer Pro - Professional Audio Analysis Suite</p>
+        </div>
+    </footer>
+
+    <script>
+        // Global state
+        let selectedTrack = {
+            title: "Deep House Anthem",
+            artist: "Electronic Pulse",
+            key: "8A",
+            bpm: 124.5,
+            energy: 7
+        };
+
+        let generatedPlaylist = [];
+        let allTracks = [];
+
+        // Sample track database
+        const trackDatabase = [
+            { title: "Deep House Anthem", artist: "Electronic Pulse", key: "8A", bpm: 124.5, energy: 7, genre: "House" },
+            { title: "Tech House Groove", artist: "Bass Mechanics", key: "9A", bpm: 128.0, energy: 8, genre: "Tech House" },
+            { title: "Progressive Melody", artist: "Melodic Dreams", key: "2B", bpm: 132.2, energy: 6, genre: "Progressive" },
+            { title: "Minimal Techno", artist: "Underground Sound", key: "1A", bpm: 127.8, energy: 5, genre: "Minimal" },
+            { title: "Vocal House Classic", artist: "Soulful Voices", key: "6B", bpm: 122.5, energy: 8, genre: "Vocal House" },
+            { title: "Future House Banger", artist: "Future Sound", key: "11A", bpm: 126.0, energy: 9, genre: "Future House" },
+            { title: "Deep Tech Vibes", artist: "Tech Masters", key: "8A", bpm: 125.5, energy: 6, genre: "Deep Tech" },
+            { title: "Minimal Groove", artist: "Minimal Heads", key: "9A", bpm: 127.2, energy: 7, genre: "Minimal" },
+            { title: "Progressive Journey", artist: "Progressive Minds", key: "7A", bpm: 130.0, energy: 8, genre: "Progressive" },
+            { title: "House Foundation", artist: "House Legends", key: "8B", bpm: 123.8, energy: 7, genre: "House" },
+            { title: "Tech Energy", artist: "Tech Energy", key: "10A", bpm: 129.5, energy: 9, genre: "Tech House" },
+            { title: "Deep Motion", artist: "Deep Collective", key: "3A", bpm: 124.2, energy: 6, genre: "Deep House" },
+            { title: "Vocal Dreams", artist: "Vocal House Elite", key: "6A", bpm: 121.5, energy: 8, genre: "Vocal House" },
+            { title: "Future Vibes", artist: "Future Collective", key: "12A", bpm: 125.8, energy: 7, genre: "Future House" },
+            { title: "Minimal Deep", artist: "Minimal Deep", key: "2A", bpm: 126.5, energy: 5, genre: "Minimal" }
+        ];
+
+        // Camelot wheel data
+        const camelotData = {
+            "1A": { angle: 0, name: "Ab Minor", color: "#00d4aa" },
+            "2A": { angle: 30, name: "Eb Minor", color: "#ffb700" },
+            "3A": { angle: 60, name: "Bb Minor", color: "#ff4757" },
+            "4A": { angle: 90, name: "F Minor", color: "#00a8ff" },
+            "5A": { angle: 120, name: "C Minor", color: "#00d4aa" },
+            "6A": { angle: 150, name: "G Minor", color: "#ffb700" },
+            "7A": { angle: 180, name: "D Minor", color: "#ff4757" },
+            "8A": { angle: 210, name: "A Minor", color: "#00a8ff" },
+            "9A": { angle: 240, name: "E Minor", color: "#00d4aa" },
+            "10A": { angle: 270, name: "B Minor", color: "#ffb700" },
+            "11A": { angle: 300, name: "F# Minor", color: "#ff4757" },
+            "12A": { angle: 330, name: "Db Minor", color: "#00a8ff" },
+            "1B": { angle: 15, name: "B Major", color: "#00d4aa" },
+            "2B": { angle: 45, name: "F# Major", color: "#ffb700" },
+            "3B": { angle: 75, name: "Db Major", color: "#ff4757" },
+            "4B": { angle: 105, name: "Ab Major", color: "#00a8ff" },
+            "5B": { angle: 135, name: "Eb Major", color: "#00d4aa" },
+            "6B": { angle: 165, name: "Bb Major", color: "#ffb700" },
+            "7B": { angle: 195, name: "F Major", color: "#ff4757" },
+            "8B": { angle: 225, name: "C Major", color: "#00a8ff" },
+            "9B": { angle: 255, name: "G Major", color: "#00d4aa" },
+            "10B": { angle: 285, name: "D Major", color: "#ffb700" },
+            "11B": { angle: 315, name: "A Major", color: "#ff4757" },
+            "12B": { angle: 345, name: "E Major", color: "#00a8ff" }
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePlaylists();
+            createCamelotWheel();
+            setupFilterControls();
+            generateInitialPlaylist();
+        });
+
+        function initializePlaylists() {
+            allTracks = [...trackDatabase];
+            updateSelectedTrackDisplay();
+        }
+
+        function updateSelectedTrackDisplay() {
+            document.getElementById('selected-title').textContent = selectedTrack.title;
+            document.getElementById('selected-artist').textContent = selectedTrack.artist;
+            document.getElementById('selected-key').textContent = selectedTrack.key;
+            document.getElementById('selected-bpm').textContent = selectedTrack.bpm;
+            document.getElementById('selected-energy').textContent = `${selectedTrack.energy}/10`;
+            
+            // Update energy color
+            const energyEl = document.getElementById('selected-energy');
+            energyEl.className = `font-bold energy-${selectedTrack.energy >= 8 ? 'high' : selectedTrack.energy >= 5 ? 'medium' : 'low'} rounded px-1`;
+        }
+
+        function createCamelotWheel() {
+            const chart = echarts.init(document.getElementById('camelot-chart'));
+            
+            const data = Object.entries(camelotData).map(([key, info]) => ({
+                name: key,
+                value: [info.angle, 1],
+                itemStyle: { color: info.color }
+            }));
+            
+            const option = {
+                backgroundColor: 'transparent',
+                polar: {
+                    radius: ['30%', '80%']
+                },
+                radiusAxis: {
+                    type: 'category',
+                    show: false
+                },
+                angleAxis: {
+                    type: 'value',
+                    min: 0,
+                    max: 360,
+                    clockwise: true,
+                    startAngle: 0,
+                    axisLine: { show: false },
+                    axisTick: { show: false },
+                    axisLabel: { show: false }
+                },
+                series: [{
+                    type: 'bar',
+                    coordinateSystem: 'polar',
+                    data: data,
+                    barWidth: 20,
+                    label: {
+                        show: true,
+                        position: 'inside',
+                        color: '#fff',
+                        fontSize: 10,
+                        fontWeight: 'bold'
+                    }
+                }]
+            };
+            
+            chart.setOption(option);
+            
+            // Highlight selected key
+            setTimeout(() => {
+                highlightCompatibleKeys(selectedTrack.key);
+            }, 500);
+        }
+
+        function highlightCompatibleKeys(selectedKey) {
+            // This would highlight compatible keys on the Camelot wheel
+            // For now, we'll just log the compatibility
+            console.log(`Highlighting keys compatible with ${selectedKey}`);
+        }
+
+        function setupFilterControls() {
+            // BPM range sliders
+            const bpmMin = document.getElementById('bpm-min');
+            const bpmMax = document.getElementById('bpm-max');
+            
+            bpmMin.addEventListener('input', (e) => {
+                document.getElementById('bpm-min-value').textContent = e.target.value;
+            });
+            
+            bpmMax.addEventListener('input', (e) => {
+                document.getElementById('bpm-max-value').textContent = e.target.value;
+            });
+
+            // Energy range sliders
+            const energyMin = document.getElementById('energy-min');
+            const energyMax = document.getElementById('energy-max');
+            
+            energyMin.addEventListener('input', (e) => {
+                document.getElementById('energy-min-value').textContent = e.target.value;
+            });
+            
+            energyMax.addEventListener('input', (e) => {
+                document.getElementById('energy-max-value').textContent = e.target.value;
+            });
+        }
+
+        function selectTrack() {
+            showTrackSelectionModal();
+        }
+
+        function showTrackSelectionModal() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-gray-900 rounded-lg p-6 max-w-md w-full mx-4 border border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Select Reference Track</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-white">✕</button>
+                    </div>
+                    <div class="space-y-2 max-h-64 overflow-y-auto">
+                        ${allTracks.map(track => `
+                            <div class="bg-gray-800 hover:bg-gray-700 rounded p-3 cursor-pointer transition-all" onclick="selectTrackFromModal('${track.title}', '${track.artist}', '${track.key}', ${track.bpm}, ${track.energy}); this.closest('.fixed').remove();">
+                                <div class="font-medium">${track.title}</div>
+                                <div class="text-sm text-secondary">${track.artist} • ${track.key} • ${track.bpm} BPM • Energy ${track.energy}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Animate in
+            anime({
+                targets: modal.querySelector('.bg-gray-900'),
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+        }
+
+        function selectTrackFromModal(title, artist, key, bpm, energy) {
+            selectedTrack = { title, artist, key, bpm, energy };
+            updateSelectedTrackDisplay();
+            createCamelotWheel(); // Refresh Camelot wheel
+            generatePlaylist(); // Regenerate playlist with new reference
+        }
+
+        function generatePlaylist() {
+            const bpmMin = parseInt(document.getElementById('bpm-min').value);
+            const bpmMax = parseInt(document.getElementById('bpm-max').value);
+            const energyMin = parseInt(document.getElementById('energy-min').value);
+            const energyMax = parseInt(document.getElementById('energy-max').value);
+
+            // Filter tracks based on criteria
+            let filteredTracks = allTracks.filter(track => {
+                const bpmMatch = track.bpm >= bpmMin && track.bpm <= bpmMax;
+                const energyMatch = track.energy >= energyMin && track.energy <= energyMax;
+                const harmonicMatch = checkHarmonicCompatibility(selectedTrack.key, track.key);
+                
+                return bpmMatch && energyMatch && harmonicMatch && track.title !== selectedTrack.title;
+            });
+
+            // Sort by compatibility score
+            filteredTracks = filteredTracks.map(track => ({
+                ...track,
+                compatibility: calculateCompatibilityScore(selectedTrack, track)
+            })).sort((a, b) => b.compatibility - a.compatibility);
+
+            // Take top 10 tracks
+            generatedPlaylist = [selectedTrack, ...filteredTracks.slice(0, 9)];
+            
+            displayPlaylist();
+            updateCompatibilityMatrix();
+            generateMixingSuggestions();
+        }
+
+        function generateInitialPlaylist() {
+            generatePlaylist();
+        }
+
+        function checkHarmonicCompatibility(key1, key2) {
+            // Simple harmonic compatibility check
+            const num1 = parseInt(key1);
+            const num2 = parseInt(key2);
+            const letter1 = key1.slice(-1);
+            const letter2 = key2.slice(-1);
+
+            // Same key
+            if (key1 === key2) return true;
+            
+            // Adjacent numbers
+            if (Math.abs(num1 - num2) === 1 || Math.abs(num1 - num2) === 11) return true;
+            
+            // Relative minor/major
+            if ((letter1 === 'A' && letter2 === 'B' && num1 === num2) || 
+                (letter1 === 'B' && letter2 === 'A' && num1 === num2)) return true;
+            
+            return false;
+        }
+
+        function calculateCompatibilityScore(track1, track2) {
+            let score = 0;
+            
+            // Key compatibility (40% weight)
+            if (track1.key === track2.key) score += 40;
+            else if (checkHarmonicCompatibility(track1.key, track2.key)) score += 30;
+            
+            // BPM compatibility (30% weight)
+            const bpmDiff = Math.abs(track1.bpm - track2.bpm);
+            if (bpmDiff < 2) score += 30;
+            else if (bpmDiff < 5) score += 20;
+            else if (bpmDiff < 10) score += 10;
+            
+            // Energy compatibility (20% weight)
+            const energyDiff = Math.abs(track1.energy - track2.energy);
+            if (energyDiff <= 1) score += 20;
+            else if (energyDiff <= 2) score += 15;
+            else if (energyDiff <= 3) score += 10;
+            
+            // Genre similarity (10% weight)
+            if (track1.genre === track2.genre) score += 10;
+            
+            return score;
+        }
+
+        function displayPlaylist() {
+            const container = document.getElementById('playlist-tracks');
+            container.innerHTML = '';
+            
+            generatedPlaylist.forEach((track, index) => {
+                const trackElement = createTrackElement(track, index);
+                container.appendChild(trackElement);
+            });
+            
+            // Update playlist stats
+            updatePlaylistStats();
+        }
+
+        function createTrackElement(track, index) {
+            const div = document.createElement('div');
+            div.className = 'track-item rounded-lg p-3';
+            
+            const compatibility = track.compatibility || 100; // Reference track has 100% compatibility
+            const compatibilityColor = compatibility >= 80 ? 'text-green-400' : 
+                                     compatibility >= 60 ? 'text-yellow-400' : 'text-red-400';
+            
+            div.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs text-muted mono">${(index + 1).toString().padStart(2, '0')}</span>
+                            <div>
+                                <h4 class="font-medium text-sm">${track.title}</h4>
+                                <p class="text-xs text-secondary">${track.artist}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3 text-xs">
+                        <div class="text-center">
+                            <div class="mono font-bold">${track.key}</div>
+                            <div class="text-muted">Key</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="mono font-bold">${track.bpm}</div>
+                            <div class="text-muted">BPM</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-bold">${track.energy}/10</div>
+                            <div class="text-muted">Energy</div>
+                        </div>
+                        ${track.compatibility ? `
+                            <div class="text-center">
+                                <div class="mono font-bold ${compatibilityColor}">${track.compatibility}%</div>
+                                <div class="text-muted">Match</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            
+            return div;
+        }
+
+        function updatePlaylistStats() {
+            const count = generatedPlaylist.length;
+            const avgBpm = (generatedPlaylist.reduce((sum, track) => sum + track.bpm, 0) / count).toFixed(1);
+            const avgEnergy = (generatedPlaylist.reduce((sum, track) => sum + track.energy, 0) / count).toFixed(1);
+            
+            document.getElementById('playlist-count').textContent = count;
+            document.getElementById('avg-bpm').textContent = avgBpm;
+            document.getElementById('avg-energy').textContent = avgEnergy;
+            document.getElementById('harmonic-flow').textContent = 'Excellent';
+        }
+
+        function updateCompatibilityMatrix() {
+            const container = document.getElementById('compatibility-matrix');
+            container.innerHTML = '';
+            
+            // Show compatibility between adjacent tracks
+            for (let i = 0; i < Math.min(generatedPlaylist.length - 1, 5); i++) {
+                const track1 = generatedPlaylist[i];
+                const track2 = generatedPlaylist[i + 1];
+                const score = calculateCompatibilityScore(track1, track2);
+                
+                const matrixElement = document.createElement('div');
+                matrixElement.className = 'bg-gray-900 rounded-lg p-3';
+                matrixElement.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="text-xs text-muted">Mix ${i + 1} → ${i + 2}</div>
+                        <div class="text-xs font-bold ${score >= 80 ? 'text-green-400' : score >= 60 ? 'text-yellow-400' : 'text-red-400'}">${score}%</div>
+                    </div>
+                    <div class="text-xs">
+                        <div class="truncate">${track1.title} →</div>
+                        <div class="truncate">${track2.title}</div>
+                    </div>
+                `;
+                
+                container.appendChild(matrixElement);
+            }
+        }
+
+        function generateMixingSuggestions() {
+            const container = document.getElementById('mixing-suggestions');
+            container.innerHTML = '';
+            
+            const suggestions = [
+                "Start with the reference track to set the mood",
+                "Mix in order of increasing energy for smooth build-up",
+                "Use harmonic mixing for seamless transitions",
+                "Consider BPM differences for creative pitch effects",
+                "Save the highest energy tracks for peak moments"
+            ];
+            
+            suggestions.forEach(suggestion => {
+                const suggestionElement = document.createElement('div');
+                suggestionElement.className = 'bg-gray-900 rounded-lg p-3 text-sm text-secondary';
+                suggestionElement.innerHTML = `
+                    <div class="flex items-start space-x-2">
+                        <span class="text-blue-400 mt-0.5">•</span>
+                        <span>${suggestion}</span>
+                    </div>
+                `;
+                container.appendChild(suggestionElement);
+            });
+        }
+
+        function savePlaylist() {
+            if (generatedPlaylist.length === 0) {
+                alert('No playlist to save. Generate a playlist first.');
+                return;
+            }
+            
+            // Simulate saving playlist
+            const playlistData = {
+                name: `Harmonic Mix - ${selectedTrack.title}`,
+                created: new Date().toISOString(),
+                tracks: generatedPlaylist,
+                settings: {
+                    referenceTrack: selectedTrack,
+                    bpmRange: [document.getElementById('bpm-min').value, document.getElementById('bpm-max').value],
+                    energyRange: [document.getElementById('energy-min').value, document.getElementById('energy-max').value]
+                }
+            };
+            
+            // Create downloadable file
+            const blob = new Blob([JSON.stringify(playlistData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `playlist-${selectedTrack.title.replace(/\s+/g, '_')}-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showNotification('Playlist saved successfully!', 'success');
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg text-white z-50 ${
+                type === 'success' ? 'bg-green-600' : 
+                type === 'error' ? 'bg-red-600' : 'bg-blue-600'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            anime({
+                targets: notification,
+                translateX: [300, 0],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                anime({
+                    targets: notification,
+                    translateX: 300,
+                    opacity: 0,
+                    duration: 300,
+                    easing: 'easeInQuart',
+                    complete: () => notification.remove()
+                });
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

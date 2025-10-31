@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AudioAnalyzer Pro - Settings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .bg-primary {
+            background: #1a1a1a;
+        }
+        .bg-secondary {
+            background: #0f0f0f;
+        }
+        .text-primary {
+            color: #ffffff;
+        }
+        .text-secondary {
+            color: #b8b8b8;
+        }
+        .text-muted {
+            color: #6c6c6c;
+        }
+        .accent-blue {
+            color: #00a8ff;
+        }
+        .accent-amber {
+            color: #ffb700;
+        }
+        .accent-green {
+            color: #00d4aa;
+        }
+        .accent-red {
+            color: #ff4757;
+        }
+        .hover-glow:hover {
+            box-shadow: 0 0 20px rgba(0, 168, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        .settings-card {
+            background: rgba(15, 15, 15, 0.8);
+            border: 1px solid rgba(0, 168, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: #374151;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .toggle-switch.active {
+            background: #00a8ff;
+        }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s ease;
+        }
+        .toggle-switch.active::after {
+            left: 22px;
+        }
+        .color-picker {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .color-picker:hover {
+            transform: scale(1.05);
+        }
+        .preset-button {
+            background: linear-gradient(135deg, rgba(0, 168, 255, 0.1) 0%, rgba(255, 183, 0, 0.1) 100%);
+            border: 1px solid rgba(0, 168, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        .preset-button:hover {
+            border-color: #00a8ff;
+            background: linear-gradient(135deg, rgba(0, 168, 255, 0.2) 0%, rgba(255, 183, 0, 0.2) 100%);
+        }
+        .preset-button.active {
+            border-color: #00a8ff;
+            background: linear-gradient(135deg, rgba(0, 168, 255, 0.3) 0%, rgba(255, 183, 0, 0.3) 100%);
+        }
+    </style>
+</head>
+<body class="bg-primary text-primary min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-secondary border-b border-gray-800 px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <img src="resources/icons/app-icon.png" alt="AudioAnalyzer Pro" class="w-10 h-10">
+                <h1 class="text-2xl font-bold accent-blue">AudioAnalyzer Pro</h1>
+            </div>
+            <div class="flex space-x-6">
+                <a href="index.html" class="text-secondary hover:text-primary transition-colors">Analyzer</a>
+                <a href="mixer.html" class="text-secondary hover:text-primary transition-colors">Mixer</a>
+                <a href="playlists.html" class="text-secondary hover:text-primary transition-colors">Playlists</a>
+                <a href="settings.html" class="text-primary font-medium border-b-2 border-blue-500 pb-1">Settings</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-4xl mx-auto px-6 py-8">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold mb-2">Settings</h2>
+            <p class="text-secondary">Customize your audio analysis experience</p>
+        </div>
+
+        <div class="space-y-8">
+            <!-- Analysis Settings -->
+            <div class="settings-card rounded-lg p-6">
+                <h3 class="text-xl font-semibold mb-6 accent-blue">Analysis Settings</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Key Notation -->
+                    <div>
+                        <h4 class="text-lg font-medium mb-4">Key Notation</h4>
+                        <div class="space-y-3">
+                            <label class="flex items-center justify-between p-3 bg-gray-900 rounded-lg cursor-pointer hover:bg-gray-800 transition-colors">
+                                <div>
+                                    <div class="font-medium">Open-Key (Camelot)</div>
+                                    <div class="text-sm text-secondary">8A, 9A, 10B, etc.</div>
+                                </div>
+                                <div class="toggle-switch active" onclick="toggleKeyNotation('openkey')"></div>
+                            </label>
+                            
+                            <label class="flex items-center justify-between p-3 bg-gray-900 rounded-lg cursor-pointer hover:bg-gray-800 transition-colors">
+                                <div>
+                                    <div class="font-medium">Classical</div>
+                                    <div class="text-sm text-secondary">Am, Em, C, G, etc.</div>
+                                </div>
+                                <div class="toggle-switch" onclick="toggleKeyNotation('classical')"></div>
+                            </label>
+                            
+                            <label class="flex items-center justify-between p-3 bg-gray-900 rounded-lg cursor-pointer hover:bg-gray-800 transition-colors">
+                                <div>
+                                    <div class="font-medium">Both</div>
+                                    <div class="text-sm text-secondary">Show both notations</div>
+                                </div>
+                                <div class="toggle-switch" onclick="toggleKeyNotation('both')"></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- BPM Display -->
+                    <div>
+                        <h4 class="text-lg font-medium mb-4">BPM Display</h4>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-sm text-secondary mb-2">Decimal Places</label>
+                                <select class="w-full bg-gray-900 text-white rounded-lg px-3 py-2 border border-gray-700 focus:border-blue-500 focus:outline-none">
+                                    <option value="0">Whole numbers (124)</option>
+                                    <option value="1" selected>One decimal (124.5)</option>
+                                    <option value="2">Two decimals (124.53)</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm text-secondary mb-2">BPM Range Detection</label>
+                                <div class="flex items-center space-x-4">
+                                    <div class="flex-1">
+                                        <div class="text-xs text-muted mb-1">Min BPM</div>
+                                        <input type="number" value="80" min="60" max="200" class="w-full bg-gray-900 text-white rounded px-3 py-2 border border-gray-700 focus:border-blue-500 focus:outline-none text-sm">
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="text-xs text-muted mb-1">Max BPM</div>
+                                        <input type="number" value="180" min="60" max="200" class="w-full bg-gray-900 text-white rounded px-3 py-2 border border-gray-700 focus:border-blue-500 focus:outline-none text-sm">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tag Mapping -->
+            <div class="settings-card rounded-lg p-6">
+                <h3 class="text-xl font-semibold mb-6 accent-blue">Tag Mapping</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="text-lg font-medium mb-4">ID3 Tags (MP3)</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 bg-gray-900 rounded-lg">
+                                <span class="text-sm">Musical Key</span>
+                                <select class="bg-gray-800 text-white rounded px-2 py-1 text-sm">
+                                    <option>INITIALKEY</option>
+                                    <option>TKEY</option>
+                                    <option>KEY</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-900 rounded-lg">
+                                <span class="text-sm">BPM</span>
+                                <select class="bg-gray-800 text-white rounded px-2 py-1 text-sm">
+                                    <option>TBPM</option>
+                                    <option>BPM</option>
+                                    <option>TEMPO</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-900 rounded-lg">
+                                <span class="text-sm">Energy Level</span>
+                                <select class="bg-gray-800 text-white rounded px-2 py-1 text-sm">
+                                    <option>ENERGY</option>
+                                    <option>TENERGY</option>
+                                    <option>RATING</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-lg font-medium mb-4">FLAC Tags</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 bg-gray-900 rounded-lg">
+                                <span class="text-sm">Musical Key</span>
+                                <input type="text" value="KEY" class="bg-gray-800 text-white rounded px-2 py-1 text-sm w-20 text-center">
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-900 rounded-lg">
+                                <span class="text-sm">BPM</span>
+                                <input type="text" value="BPM" class="bg-gray-800 text-white rounded px-2 py-1 text-sm w-20 text-center">
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-900 rounded-lg">
+                                <span class="text-sm">Energy Level</span>
+                                <input type="text" value="ENERGY" class="bg-gray-800 text-white rounded px-2 py-1 text-sm w-20 text-center">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audio Settings -->
+            <div class="settings-card rounded-lg p-6">
+                <h3 class="text-xl font-semibold mb-6 accent-blue">Audio Settings</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="text-lg font-medium mb-4">Playback</h4>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-secondary mb-2">Sample Rate</label>
+                                <select class="w-full bg-gray-900 text-white rounded-lg px-3 py-2 border border-gray-700 focus:border-blue-500 focus:outline-none">
+                                    <option value="44100" selected>44.1 kHz</option>
+                                    <option value="48000">48 kHz</option>
+                                    <option value="96000">96 kHz</option>
+                                    <option value="192000">192 kHz</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm text-secondary mb-2">Buffer Size</label>
+                                <select class="w-full bg-gray-900 text-white rounded-lg px-3 py-2 border border-gray-700 focus:border-blue-500 focus:outline-none">
+                                    <option value="128">128 samples</option>
+                                    <option value="256" selected>256 samples</option>
+                                    <option value="512">512 samples</option>
+                                    <option value="1024">1024 samples</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm text-secondary mb-2">Output Device</label>
+                                <select class="w-full bg-gray-900 text-white rounded-lg px-3 py-2 border border-gray-700 focus:border-blue-500 focus:outline-none">
+                                    <option>Default System Device</option>
+                                    <option>External Audio Interface</option>
+                                    <option>Bluetooth Headphones</option>
+                                    <option>USB Audio Device</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-lg font-medium mb-4">Analysis</h4>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-secondary mb-2">Analysis Quality</label>
+                                <div class="flex items-center space-x-4">
+                                    <input type="range" min="1" max="5" value="3" class="flex-1 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+                                    <span class="text-sm text-muted w-16">High</span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm text-secondary mb-2">Concurrent Analysis</label>
+                                <select class="w-full bg-gray-900 text-white rounded-lg px-3 py-2 border border-gray-700 focus:border-blue-500 focus:outline-none">
+                                    <option value="1">1 track</option>
+                                    <option value="2" selected>2 tracks</option>
+                                    <option value="4">4 tracks</option>
+                                    <option value="8">8 tracks</option>
+                                </select>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-gray-900 rounded-lg">
+                                <div>
+                                    <div class="text-sm font-medium">Enable CUDA Acceleration</div>
+                                    <div class="text-xs text-secondary">Use GPU for faster analysis (requires NVIDIA GPU)</div>
+                                </div>
+                                <div class="toggle-switch" onclick="toggleCUDA()"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Theme Customization -->
+            <div class="settings-card rounded-lg p-6">
+                <h3 class="text-xl font-semibold mb-6 accent-blue">Theme Customization</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="text-lg font-medium mb-4">Color Presets</h4>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button class="preset-button active rounded-lg p-4 text-left" onclick="selectPreset('default')">
+                                <div class="font-medium">Default</div>
+                                <div class="text-xs text-secondary">Blue accent theme</div>
+                                <div class="flex space-x-1 mt-2">
+                                    <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                                </div>
+                            </button>
+                            
+                            <button class="preset-button rounded-lg p-4 text-left" onclick="selectPreset('dark')">
+                                <div class="font-medium">Dark Mode</div>
+                                <div class="text-xs text-secondary">High contrast theme</div>
+                                <div class="flex space-x-1 mt-2">
+                                    <div class="w-3 h-3 rounded-full bg-gray-400"></div>
+                                    <div class="w-3 h-3 rounded-full bg-gray-600"></div>
+                                    <div class="w-3 h-3 rounded-full bg-gray-800"></div>
+                                </div>
+                            </button>
+                            
+                            <button class="preset-button rounded-lg p-4 text-left" onclick="selectPreset('neon')">
+                                <div class="font-medium">Neon</div>
+                                <div class="text-xs text-secondary">Bright neon colors</div>
+                                <div class="flex space-x-1 mt-2">
+                                    <div class="w-3 h-3 rounded-full bg-cyan-400"></div>
+                                    <div class="w-3 h-3 rounded-full bg-pink-500"></div>
+                                    <div class="w-3 h-3 rounded-full bg-purple-500"></div>
+                                </div>
+                            </button>
+                            
+                            <button class="preset-button rounded-lg p-4 text-left" onclick="selectPreset('warm')">
+                                <div class="font-medium">Warm</div>
+                                <div class="text-xs text-secondary">Warm color palette</div>
+                                <div class="flex space-x-1 mt-2">
+                                    <div class="w-3 h-3 rounded-full bg-orange-500"></div>
+                                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                                    <div class="w-3 h-3 rounded-full bg-yellow-600"></div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-lg font-medium mb-4">Custom Colors</h4>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm">Primary Accent</span>
+                                <div class="color-picker" style="background: #00a8ff;" onclick="selectColor('primary')"></div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm">Success Color</span>
+                                <div class="color-picker" style="background: #00d4aa;" onclick="selectColor('success')"></div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm">Warning Color</span>
+                                <div class="color-picker" style="background: #ffb700;" onclick="selectColor('warning')"></div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm">Error Color</span>
+                                <div class="color-picker" style="background: #ff4757;" onclick="selectColor('error')"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export/Import Settings -->
+            <div class="settings-card rounded-lg p-6">
+                <h3 class="text-xl font-semibold mb-6 accent-blue">Settings Management</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="text-lg font-medium mb-4">Export Settings</h4>
+                        <p class="text-sm text-secondary mb-4">Save your current settings to a file for backup or sharing.</p>
+                        <button onclick="exportSettings()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded hover-glow transition-all">
+                            Export Settings
+                        </button>
+                    </div>
+
+                    <div>
+                        <h4 class="text-lg font-medium mb-4">Import Settings</h4>
+                        <p class="text-sm text-secondary mb-4">Load settings from a previously exported file.</p>
+                        <input type="file" id="import-file" accept=".json" class="hidden" onchange="importSettings(event)">
+                        <button onclick="document.getElementById('import-file').click()" class="w-full bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded hover-glow transition-all">
+                            Import Settings
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-6 border-t border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="text-lg font-medium">Reset to Defaults</h4>
+                            <p class="text-sm text-secondary">Restore all settings to their default values.</p>
+                        </div>
+                        <button onclick="resetSettings()" class="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded hover-glow transition-all">
+                            Reset All
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-secondary border-t border-gray-800 mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p class="text-secondary text-sm">© 2024 AudioAnalyzer Pro - Professional Audio Analysis Suite</p>
+        </div>
+    </footer>
+
+    <script>
+        // Current settings state
+        let currentSettings = {
+            keyNotation: 'openkey',
+            bpmDecimals: 1,
+            sampleRate: 44100,
+            bufferSize: 256,
+            analysisQuality: 3,
+            concurrentAnalysis: 2,
+            theme: 'default',
+            colors: {
+                primary: '#00a8ff',
+                success: '#00d4aa',
+                warning: '#ffb700',
+                error: '#ff4757'
+            }
+        };
+
+        // Initialize settings page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSettings();
+            setupEventListeners();
+        });
+
+        function loadSettings() {
+            // Load settings from localStorage or use defaults
+            const savedSettings = localStorage.getItem('audioanalyzer-settings');
+            if (savedSettings) {
+                currentSettings = { ...currentSettings, ...JSON.parse(savedSettings) };
+            }
+            
+            updateUI();
+        }
+
+        function updateUI() {
+            // Update toggle switches based on current settings
+            updateToggleSwitches();
+            updateSelectValues();
+            updateColorPickers();
+        }
+
+        function updateToggleSwitches() {
+            // Update key notation toggles
+            document.querySelectorAll('.toggle-switch').forEach(toggle => {
+                toggle.classList.remove('active');
+            });
+            
+            // This would update based on currentSettings.keyNotation
+        }
+
+        function updateSelectValues() {
+            // Update select dropdowns with current values
+            document.querySelectorAll('select').forEach(select => {
+                // Set values based on currentSettings
+            });
+        }
+
+        function updateColorPickers() {
+            // Update color pickers with current colors
+            document.querySelectorAll('.color-picker').forEach(picker => {
+                // Set colors based on currentSettings.colors
+            });
+        }
+
+        function setupEventListeners() {
+            // Add event listeners for all interactive elements
+            document.querySelectorAll('input, select').forEach(element => {
+                element.addEventListener('change', handleSettingChange);
+            });
+        }
+
+        function handleSettingChange(event) {
+            const setting = event.target.name || event.target.id;
+            const value = event.target.value;
+            
+            // Update currentSettings
+            if (setting in currentSettings) {
+                currentSettings[setting] = value;
+            }
+            
+            // Save to localStorage
+            saveSettings();
+            
+            // Apply changes immediately
+            applySettings();
+        }
+
+        function toggleKeyNotation(type) {
+            // Reset all toggles
+            document.querySelectorAll('.toggle-switch').forEach(toggle => {
+                toggle.classList.remove('active');
+            });
+            
+            // Activate selected toggle
+            event.target.classList.add('active');
+            
+            // Update setting
+            currentSettings.keyNotation = type;
+            saveSettings();
+            
+            showNotification(`Key notation changed to ${type}`, 'success');
+        }
+
+        function toggleCUDA() {
+            const toggle = event.target;
+            toggle.classList.toggle('active');
+            
+            const enabled = toggle.classList.contains('active');
+            currentSettings.cudaEnabled = enabled;
+            saveSettings();
+            
+            showNotification(`CUDA acceleration ${enabled ? 'enabled' : 'disabled'}`, 'success');
+        }
+
+        function selectPreset(preset) {
+            // Reset all preset buttons
+            document.querySelectorAll('.preset-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Activate selected preset
+            event.target.classList.add('active');
+            
+            // Update theme setting
+            currentSettings.theme = preset;
+            saveSettings();
+            
+            // Apply theme changes
+            applyTheme(preset);
+            
+            showNotification(`Theme changed to ${preset}`, 'success');
+        }
+
+        function selectColor(type) {
+            // This would open a color picker dialog
+            // For now, we'll just show a notification
+            showNotification(`Color picker for ${type} would open here`, 'info');
+        }
+
+        function applyTheme(preset) {
+            // Apply theme changes to the UI
+            const root = document.documentElement;
+            
+            switch(preset) {
+                case 'dark':
+                    root.style.setProperty('--accent-blue', '#60a5fa');
+                    root.style.setProperty('--accent-green', '#34d399');
+                    root.style.setProperty('--accent-amber', '#fbbf24');
+                    root.style.setProperty('--accent-red', '#f87171');
+                    break;
+                case 'neon':
+                    root.style.setProperty('--accent-blue', '#06b6d4');
+                    root.style.setProperty('--accent-green', '#10b981');
+                    root.style.setProperty('--accent-amber', '#f59e0b');
+                    root.style.setProperty('--accent-red', '#ef4444');
+                    break;
+                case 'warm':
+                    root.style.setProperty('--accent-blue', '#f97316');
+                    root.style.setProperty('--accent-green', '#84cc16');
+                    root.style.setProperty('--accent-amber', '#eab308');
+                    root.style.setProperty('--accent-red', '#dc2626');
+                    break;
+                default:
+                    root.style.setProperty('--accent-blue', '#00a8ff');
+                    root.style.setProperty('--accent-green', '#00d4aa');
+                    root.style.setProperty('--accent-amber', '#ffb700');
+                    root.style.setProperty('--accent-red', '#ff4757');
+            }
+        }
+
+        function applySettings() {
+            // Apply settings changes to the application
+            // This would update the UI based on currentSettings
+            console.log('Applying settings:', currentSettings);
+        }
+
+        function saveSettings() {
+            localStorage.setItem('audioanalyzer-settings', JSON.stringify(currentSettings));
+        }
+
+        function exportSettings() {
+            const settingsData = {
+                ...currentSettings,
+                exported: new Date().toISOString(),
+                version: '1.0'
+            };
+            
+            const blob = new Blob([JSON.stringify(settingsData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `audioanalyzer-settings-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showNotification('Settings exported successfully!', 'success');
+        }
+
+        function importSettings(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedSettings = JSON.parse(e.target.result);
+                    
+                    // Validate settings file
+                    if (!importedSettings.version) {
+                        throw new Error('Invalid settings file');
+                    }
+                    
+                    // Merge with current settings
+                    currentSettings = { ...currentSettings, ...importedSettings };
+                    saveSettings();
+                    updateUI();
+                    applySettings();
+                    
+                    showNotification('Settings imported successfully!', 'success');
+                } catch (error) {
+                    showNotification('Error importing settings: ' + error.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetSettings() {
+            if (confirm('Are you sure you want to reset all settings to defaults? This cannot be undone.')) {
+                // Reset to defaults
+                currentSettings = {
+                    keyNotation: 'openkey',
+                    bpmDecimals: 1,
+                    sampleRate: 44100,
+                    bufferSize: 256,
+                    analysisQuality: 3,
+                    concurrentAnalysis: 2,
+                    theme: 'default',
+                    colors: {
+                        primary: '#00a8ff',
+                        success: '#00d4aa',
+                        warning: '#ffb700',
+                        error: '#ff4757'
+                    }
+                };
+                
+                saveSettings();
+                updateUI();
+                applySettings();
+                
+                showNotification('Settings reset to defaults', 'success');
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg text-white z-50 ${
+                type === 'success' ? 'bg-green-600' : 
+                type === 'error' ? 'bg-red-600' : 'bg-blue-600'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            anime({
+                targets: notification,
+                translateX: [300, 0],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                anime({
+                    targets: notification,
+                    translateX: 300,
+                    opacity: 0,
+                    duration: 300,
+                    easing: 'easeInQuart',
+                    complete: () => notification.remove()
+                });
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AudioAnalyzer Pro - 2-Deck Mixer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .bg-primary {
+            background: #1a1a1a;
+        }
+        .bg-secondary {
+            background: #0f0f0f;
+        }
+        .text-primary {
+            color: #ffffff;
+        }
+        .text-secondary {
+            color: #b8b8b8;
+        }
+        .text-muted {
+            color: #6c6c6c;
+        }
+        .accent-blue {
+            color: #00a8ff;
+        }
+        .accent-amber {
+            color: #ffb700;
+        }
+        .accent-green {
+            color: #00d4aa;
+        }
+        .accent-red {
+            color: #ff4757;
+        }
+        .hover-glow:hover {
+            box-shadow: 0 0 20px rgba(0, 168, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        .mixer-card {
+            background: rgba(15, 15, 15, 0.9);
+            border: 1px solid rgba(0, 168, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        .deck-controls {
+            background: linear-gradient(135deg, rgba(0, 168, 255, 0.1) 0%, rgba(255, 183, 0, 0.1) 100%);
+        }
+        .stem-channel {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .stem-vocals { border-left: 3px solid #ff4757; }
+        .stem-drums { border-left: 3px solid #00a8ff; }
+        .stem-bass { border-left: 3px solid #00d4aa; }
+        .stem-melody { border-left: 3px solid #ffb700; }
+        .waveform-display {
+            background: linear-gradient(90deg, #0f0f0f 0%, #1a1a1a 50%, #0f0f0f 100%);
+        }
+        .crossfader-track {
+            background: linear-gradient(90deg, #00a8ff 0%, #ff4757 100%);
+        }
+        .level-meter {
+            background: linear-gradient(180deg, #00d4aa 0%, #ffb700 50%, #ff4757 100%);
+        }
+        .play-button {
+            background: linear-gradient(135deg, #00d4aa 0%, #00a8ff 100%);
+        }
+        .play-button.playing {
+            background: linear-gradient(135deg, #ff4757 0%, #ffb700 100%);
+        }
+    </style>
+</head>
+<body class="bg-primary text-primary min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-secondary border-b border-gray-800 px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <img src="resources/icons/app-icon.png" alt="AudioAnalyzer Pro" class="w-10 h-10">
+                <h1 class="text-2xl font-bold accent-blue">AudioAnalyzer Pro</h1>
+            </div>
+            <div class="flex space-x-6">
+                <a href="index.html" class="text-secondary hover:text-primary transition-colors">Analyzer</a>
+                <a href="mixer.html" class="text-primary font-medium border-b-2 border-blue-500 pb-1">Mixer</a>
+                <a href="playlists.html" class="text-secondary hover:text-primary transition-colors">Playlists</a>
+                <a href="settings.html" class="text-secondary hover:text-primary transition-colors">Settings</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Mixer Interface -->
+    <div class="max-w-7xl mx-auto px-6 py-8">
+        <!-- Deck Selection -->
+        <div class="grid grid-cols-2 gap-8 mb-8">
+            <!-- Deck A -->
+            <div class="mixer-card rounded-lg p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold accent-blue">Deck A</h3>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-secondary">Key:</span>
+                        <span class="mono font-medium" id="deck-a-key">8A</span>
+                        <span class="text-sm text-secondary ml-4">BPM:</span>
+                        <span class="mono font-medium" id="deck-a-bpm">124.5</span>
+                    </div>
+                </div>
+                
+                <!-- Track Info -->
+                <div class="bg-gray-900 rounded-lg p-4 mb-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex-1">
+                            <h4 class="font-medium" id="deck-a-title">Deep House Anthem</h4>
+                            <p class="text-sm text-secondary" id="deck-a-artist">Electronic Pulse</p>
+                        </div>
+                        <button onclick="loadTrack('A')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm hover-glow transition-all">
+                            Load Track
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Waveform Display -->
+                <div class="waveform-display rounded-lg h-24 mb-4 relative overflow-hidden" id="waveform-a">
+                    <div class="absolute inset-0 flex items-center justify-center text-secondary">
+                        <span class="text-sm">Waveform visualization</span>
+                    </div>
+                </div>
+
+                <!-- Deck Controls -->
+                <div class="deck-controls rounded-lg p-4 mb-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <button id="play-a" class="play-button w-12 h-12 rounded-full flex items-center justify-center text-white font-bold hover-glow transition-all">
+                                ▶
+                            </button>
+                            <button class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm transition-all">
+                                CUE
+                            </button>
+                            <button class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm transition-all">
+                                SYNC
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4">
+                            <div class="text-center">
+                                <div class="text-xs text-muted">GAIN</div>
+                                <input type="range" min="0" max="100" value="75" class="w-16 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                            <div class="text-center">
+                                <div class="text-xs text-muted">TEMPO</div>
+                                <input type="range" min="-10" max="10" value="0" class="w-16 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" id="tempo-a">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stem Separation -->
+                <div class="space-y-3">
+                    <h4 class="text-sm font-medium text-secondary">Stem Separation</h4>
+                    
+                    <div class="stem-channel stem-vocals rounded-lg p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium">🎤 Vocals</span>
+                            <span class="mono text-xs text-red-400">-12dB</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="80" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" id="vocals-a">
+                        <div class="flex justify-between text-xs text-muted mt-1">
+                            <span>MUTE</span>
+                            <span>SOLO</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stem-channel stem-drums rounded-lg p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium">🥁 Drums</span>
+                            <span class="mono text-xs text-blue-400">-6dB</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="90" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" id="drums-a">
+                        <div class="flex justify-between text-xs text-muted mt-1">
+                            <span>MUTE</span>
+                            <span>SOLO</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stem-channel stem-bass rounded-lg p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium">🎸 Bass</span>
+                            <span class="mono text-xs text-green-400">-8dB</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="85" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" id="bass-a">
+                        <div class="flex justify-between text-xs text-muted mt-1">
+                            <span>MUTE</span>
+                            <span>SOLO</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stem-channel stem-melody rounded-lg p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium">🎹 Melody</span>
+                            <span class="mono text-xs text-amber-400">-10dB</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="75" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" id="melody-a">
+                        <div class="flex justify-between text-xs text-muted mt-1">
+                            <span>MUTE</span>
+                            <span>SOLO</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deck B -->
+            <div class="mixer-card rounded-lg p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold accent-red">Deck B</h3>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-secondary">Key:</span>
+                        <span class="mono font-medium" id="deck-b-key">9A</span>
+                        <span class="text-sm text-secondary ml-4">BPM:</span>
+                        <span class="mono font-medium" id="deck-b-bpm">128.0</span>
+                    </div>
+                </div>
+                
+                <!-- Track Info -->
+                <div class="bg-gray-900 rounded-lg p-4 mb-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex-1">
+                            <h4 class="font-medium" id="deck-b-title">Tech House Groove</h4>
+                            <p class="text-sm text-secondary" id="deck-b-artist">Bass Mechanics</p>
+                        </div>
+                        <button onclick="loadTrack('B')" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded text-sm hover-glow transition-all">
+                            Load Track
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Waveform Display -->
+                <div class="waveform-display rounded-lg h-24 mb-4 relative overflow-hidden" id="waveform-b">
+                    <div class="absolute inset-0 flex items-center justify-center text-secondary">
+                        <span class="text-sm">Waveform visualization</span>
+                    </div>
+                </div>
+
+                <!-- Deck Controls -->
+                <div class="deck-controls rounded-lg p-4 mb-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <button id="play-b" class="play-button w-12 h-12 rounded-full flex items-center justify-center text-white font-bold hover-glow transition-all">
+                                ▶
+                            </button>
+                            <button class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm transition-all">
+                                CUE
+                            </button>
+                            <button class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1 rounded text-sm transition-all">
+                                SYNC
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4">
+                            <div class="text-center">
+                                <div class="text-xs text-muted">GAIN</div>
+                                <input type="range" min="0" max="100" value="75" class="w-16 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                            <div class="text-center">
+                                <div class="text-xs text-muted">TEMPO</div>
+                                <input type="range" min="-10" max="10" value="0" class="w-16 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" id="tempo-b">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stem Separation -->
+                <div class="space-y-3">
+                    <h4 class="text-sm font-medium text-secondary">Stem Separation</h4>
+                    
+                    <div class="stem-channel stem-vocals rounded-lg p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium">🎤 Vocals</span>
+                            <span class="mono text-xs text-red-400">-15dB</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="60" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" id="vocals-b">
+                        <div class="flex justify-between text-xs text-muted mt-1">
+                            <span>MUTE</span>
+                            <span>SOLO</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stem-channel stem-drums rounded-lg p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium">🥁 Drums</span>
+                            <span class="mono text-xs text-blue-400">-4dB</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="95" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" id="drums-b">
+                        <div class="flex justify-between text-xs text-muted mt-1">
+                            <span>MUTE</span>
+                            <span>SOLO</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stem-channel stem-bass rounded-lg p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium">🎸 Bass</span>
+                            <span class="mono text-xs text-green-400">-7dB</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="88" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" id="bass-b">
+                        <div class="flex justify-between text-xs text-muted mt-1">
+                            <span>MUTE</span>
+                            <span>SOLO</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stem-channel stem-melody rounded-lg p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium">🎹 Melody</span>
+                            <span class="mono text-xs text-amber-400">-9dB</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="70" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" id="melody-b">
+                        <div class="flex justify-between text-xs text-muted mt-1">
+                            <span>MUTE</span>
+                            <span>SOLO</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Master Controls -->
+        <div class="mixer-card rounded-lg p-6">
+            <h3 class="text-lg font-semibold mb-4 accent-blue">Master Controls</h3>
+            
+            <div class="grid grid-cols-12 gap-6">
+                <!-- Crossfader -->
+                <div class="col-span-4">
+                    <h4 class="text-sm font-medium text-secondary mb-3">Crossfader</h4>
+                    <div class="relative">
+                        <div class="crossfader-track h-2 rounded-full"></div>
+                        <input type="range" min="0" max="100" value="50" class="absolute inset-0 w-full h-2 bg-transparent appearance-none cursor-pointer" id="crossfader">
+                    </div>
+                    <div class="flex justify-between text-xs text-muted mt-1">
+                        <span>A</span>
+                        <span>B</span>
+                    </div>
+                </div>
+
+                <!-- Master Volume -->
+                <div class="col-span-2">
+                    <h4 class="text-sm font-medium text-secondary mb-3">Master</h4>
+                    <div class="flex items-end space-x-2">
+                        <div class="flex flex-col-reverse">
+                            <input type="range" min="0" max="100" value="85" class="h-24 w-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" orientation="vertical">
+                        </div>
+                        <div class="level-meter w-2 h-24 rounded-full relative">
+                            <div class="absolute bottom-0 w-full bg-green-500 rounded-full" style="height: 70%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="col-span-3">
+                    <h4 class="text-sm font-medium text-secondary mb-3">Filters</h4>
+                    <div class="space-y-3">
+                        <div>
+                            <div class="text-xs text-muted mb-1">High Pass</div>
+                            <input type="range" min="0" max="100" value="0" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="text-xs text-muted mb-1">Low Pass</div>
+                            <input type="range" min="0" max="100" value="100" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export Controls -->
+                <div class="col-span-3">
+                    <h4 class="text-sm font-medium text-secondary mb-3">Export Mix</h4>
+                    <div class="space-y-2">
+                        <select class="w-full bg-gray-700 text-white rounded px-3 py-2 text-sm">
+                            <option>WAV 44.1kHz</option>
+                            <option>MP3 320kbps</option>
+                            <option>FLAC</option>
+                        </select>
+                        <button onclick="exportMix()" class="w-full bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded hover-glow transition-all">
+                            Export Mix
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Harmonic Analysis -->
+        <div class="mt-8">
+            <div class="mixer-card rounded-lg p-6">
+                <h3 class="text-lg font-semibold mb-4 accent-blue">Harmonic Compatibility</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="text-sm font-medium text-secondary mb-2">Key Compatibility</h4>
+                        <div class="bg-gray-900 rounded-lg p-4">
+                            <div class="flex items-center justify-between">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold mono accent-blue">8A</div>
+                                    <div class="text-xs text-muted">Deck A</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-lg text-green-400">✓</div>
+                                    <div class="text-xs text-green-400">Compatible</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold mono accent-red">9A</div>
+                                    <div class="text-xs text-muted">Deck B</div>
+                                </div>
+                            </div>
+                            <div class="mt-3 text-xs text-secondary text-center">
+                                Perfect fifth compatibility - Energy boost mixing
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-sm font-medium text-secondary mb-2">BPM Analysis</h4>
+                        <div class="bg-gray-900 rounded-lg p-4">
+                            <div class="flex items-center justify-between">
+                                <div class="text-center">
+                                    <div class="text-lg font-bold mono">124.5</div>
+                                    <div class="text-xs text-muted">Deck A</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-sm text-amber-400">+2.8%</div>
+                                    <div class="text-xs text-amber-400">Pitch Shift</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-lg font-bold mono">128.0</div>
+                                    <div class="text-xs text-muted">Deck B</div>
+                                </div>
+                            </div>
+                            <div class="mt-3 text-xs text-secondary text-center">
+                                Sync enabled - Tracks will match at 128 BPM
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-secondary border-t border-gray-800 mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p class="text-secondary text-sm">© 2024 AudioAnalyzer Pro - Professional Audio Analysis Suite</p>
+        </div>
+    </footer>
+
+    <script>
+        // Mixer state
+        let isPlayingA = false;
+        let isPlayingB = false;
+        let currentTrackA = null;
+        let currentTrackB = null;
+
+        // Sample tracks for loading
+        const availableTracks = [
+            { title: "Deep House Anthem", artist: "Electronic Pulse", key: "8A", bpm: 124.5 },
+            { title: "Tech House Groove", artist: "Bass Mechanics", key: "9A", bpm: 128.0 },
+            { title: "Progressive Melody", artist: "Melodic Dreams", key: "2B", bpm: 132.2 },
+            { title: "Minimal Techno", artist: "Underground Sound", key: "1A", bpm: 127.8 },
+            { title: "Vocal House Classic", artist: "Soulful Voices", key: "6B", bpm: 122.5 },
+            { title: "Future House Banger", artist: "Future Sound", key: "11A", bpm: 126.0 }
+        ];
+
+        // Initialize mixer
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeMixer();
+            createWaveformVisualizations();
+        });
+
+        function initializeMixer() {
+            // Play button handlers
+            document.getElementById('play-a').addEventListener('click', () => togglePlay('A'));
+            document.getElementById('play-b').addEventListener('click', () => togglePlay('B'));
+
+            // Stem volume controls with visual feedback
+            setupStemControls();
+
+            // Crossfader visualization
+            setupCrossfader();
+
+            // Load initial tracks
+            loadRandomTrack('A');
+            loadRandomTrack('B');
+        }
+
+        function togglePlay(deck) {
+            const button = document.getElementById(`play-${deck.toLowerCase()}`);
+            const isPlaying = deck === 'A' ? isPlayingA : isPlayingB;
+            
+            if (isPlaying) {
+                button.innerHTML = '▶';
+                button.classList.remove('playing');
+                if (deck === 'A') isPlayingA = false;
+                else isPlayingB = false;
+            } else {
+                button.innerHTML = '⏸';
+                button.classList.add('playing');
+                if (deck === 'A') isPlayingA = true;
+                else isPlayingB = true;
+            }
+
+            // Animate button
+            anime({
+                targets: button,
+                scale: [1, 1.1, 1],
+                duration: 200,
+                easing: 'easeOutQuart'
+            });
+        }
+
+        function loadTrack(deck) {
+            // Show track selection modal
+            showTrackSelectionModal(deck);
+        }
+
+        function loadRandomTrack(deck) {
+            const randomTrack = availableTracks[Math.floor(Math.random() * availableTracks.length)];
+            loadTrackData(deck, randomTrack);
+        }
+
+        function loadTrackData(deck, track) {
+            const titleEl = document.getElementById(`deck-${deck.toLowerCase()}-title`);
+            const artistEl = document.getElementById(`deck-${deck.toLowerCase()}-artist`);
+            const keyEl = document.getElementById(`deck-${deck.toLowerCase()}-key`);
+            const bpmEl = document.getElementById(`deck-${deck.toLowerCase()}-bpm`);
+
+            titleEl.textContent = track.title;
+            artistEl.textContent = track.artist;
+            keyEl.textContent = track.key;
+            bpmEl.textContent = track.bpm;
+
+            if (deck === 'A') currentTrackA = track;
+            else currentTrackB = track;
+
+            // Animate the change
+            anime({
+                targets: `#deck-${deck.toLowerCase()}-title`,
+                scale: [1, 1.05, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+        }
+
+        function showTrackSelectionModal(deck) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-gray-900 rounded-lg p-6 max-w-md w-full mx-4 border border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Select Track for Deck ${deck}</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-white">✕</button>
+                    </div>
+                    <div class="space-y-2 max-h-64 overflow-y-auto">
+                        ${availableTracks.map(track => `
+                            <div class="bg-gray-800 hover:bg-gray-700 rounded p-3 cursor-pointer transition-all" onclick="loadTrackData('${deck}', ${JSON.stringify(track).replace(/"/g, '&quot;')}); this.closest('.fixed').remove();">
+                                <div class="font-medium">${track.title}</div>
+                                <div class="text-sm text-secondary">${track.artist} • ${track.key} • ${track.bpm} BPM</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Animate in
+            anime({
+                targets: modal.querySelector('.bg-gray-900'),
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+        }
+
+        function setupStemControls() {
+            const stems = ['vocals', 'drums', 'bass', 'melody'];
+            const decks = ['a', 'b'];
+            
+            decks.forEach(deck => {
+                stems.forEach(stem => {
+                    const control = document.getElementById(`${stem}-${deck}`);
+                    if (control) {
+                        control.addEventListener('input', (e) => {
+                            updateStemVisualization(e.target, stem, deck);
+                        });
+                    }
+                });
+            });
+        }
+
+        function updateStemVisualization(control, stem, deck) {
+            const value = control.value;
+            const channel = control.closest('.stem-channel');
+            
+            // Update visual feedback based on volume level
+            const opacity = value / 100;
+            channel.style.opacity = Math.max(0.3, opacity);
+            
+            // Add visual effects for high/low levels
+            if (value > 90) {
+                channel.style.boxShadow = `0 0 10px rgba(0, 168, 255, 0.3)`;
+            } else if (value < 20) {
+                channel.style.boxShadow = 'none';
+            }
+        }
+
+        function setupCrossfader() {
+            const crossfader = document.getElementById('crossfader');
+            crossfader.addEventListener('input', (e) => {
+                const value = e.target.value;
+                updateCrossfaderVisualization(value);
+            });
+        }
+
+        function updateCrossfaderVisualization(value) {
+            // Update deck volumes based on crossfader position
+            const deckAVolume = Math.max(0, 100 - value * 2);
+            const deckBVolume = Math.max(0, value * 2 - 100);
+            
+            // Visual feedback would go here
+            console.log(`Crossfader: A=${deckAVolume}%, B=${deckBVolume}%`);
+        }
+
+        function createWaveformVisualizations() {
+            // Create p5.js waveform visualizations for both decks
+            createWaveformViz('waveform-a');
+            createWaveformViz('waveform-b');
+        }
+
+        function createWaveformViz(containerId) {
+            // This would use p5.js to create real waveform visualizations
+            // For now, we'll create a simple animated placeholder
+            const container = document.getElementById(containerId);
+            
+            // Add animated bars to simulate waveform
+            for (let i = 0; i < 50; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'absolute bottom-0 bg-blue-500 opacity-30';
+                bar.style.left = `${i * 2}%`;
+                bar.style.width = '1.5%';
+                bar.style.height = `${Math.random() * 80 + 10}%`;
+                bar.style.animationDelay = `${Math.random() * 2}s`;
+                container.appendChild(bar);
+                
+                // Animate the bars
+                anime({
+                    targets: bar,
+                    height: `${Math.random() * 80 + 10}%`,
+                    duration: 1000 + Math.random() * 1000,
+                    loop: true,
+                    direction: 'alternate',
+                    easing: 'easeInOutSine'
+                });
+            }
+        }
+
+        function exportMix() {
+            // Simulate export process
+            const button = event.target;
+            const originalText = button.textContent;
+            
+            button.textContent = 'Exporting...';
+            button.disabled = true;
+            
+            setTimeout(() => {
+                button.textContent = 'Export Complete!';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.disabled = false;
+                }, 2000);
+                
+                // Show success notification
+                showNotification('Mix exported successfully!', 'success');
+            }, 3000);
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg text-white z-50 ${
+                type === 'success' ? 'bg-green-600' : 
+                type === 'error' ? 'bg-red-600' : 'bg-blue-600'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            anime({
+                targets: notification,
+                translateX: [300, 0],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                anime({
+                    targets: notification,
+                    translateX: 300,
+                    opacity: 0,
+                    duration: 300,
+                    easing: 'easeInQuart',
+                    complete: () => notification.remove()
+                });
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
